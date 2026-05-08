@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sunyard.szyy.udp.datafetch.dao.DataFetchConfigMapper">
+
+    <resultMap id="BaseResultMap" type="com.sunyard.szyy.udp.datafetch.entity.DataFetchConfig">
+        <id column="id" property="id"/>
+        <result column="config_name" property="configName"/>
+        <result column="source_type" property="sourceType"/>
+        <result column="source_url" property="sourceUrl"/>
+        <result column="source_username" property="sourceUsername"/>
+        <result column="source_password" property="sourcePassword"/>
+        <result column="fetch_rule" property="fetchRule"/>
+        <result column="fetch_cron" property="fetchCron"/>
+        <result column="status" property="status"/>
+        <result column="last_fetch_time" property="lastFetchTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="create_by" property="createBy"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, config_name, source_type, source_url, source_username, source_password,
+        fetch_rule, fetch_cron, status, last_fetch_time, create_time, update_time, create_by, remark
+    </sql>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM t_data_fetch_config
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM t_data_fetch_config
+        <where>
+            <if test="query.configName != null and query.configName != ''">
+                AND config_name LIKE CONCAT('%', #{query.configName}, '%')
+            </if>
+            <if test="query.sourceType != null and query.sourceType != ''">
+                AND source_type = #{query.sourceType}
+            </if>
+            <if test="query.status != null">
+                AND status = #{query.status}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{query.offset}, #{query.pageSize}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM t_data_fetch_config
+        <where>
+            <if test="query.configName != null and query.configName != ''">
+                AND config_name LIKE CONCAT('%', #{query.configName}, '%')
+            </if>
+            <if test="query.sourceType != null and query.sourceType != ''">
+                AND source_type = #{query.sourceType}
+            </if>
+            <if test="query.status != null">
+                AND status = #{query.status}
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_data_fetch_config (
+            config_name, source_type, source_url, source_username, source_password,
+            fetch_rule, fetch_cron, status, create_time, update_time, create_by, remark
+        ) VALUES (
+            #{configName}, #{sourceType}, #{sourceUrl}, #{sourceUsername}, #{sourcePassword},
+            #{fetchRule}, #{fetchCron}, #{status}, #{createTime}, #{updateTime}, #{createBy}, #{remark}
+        )
+    </insert>
+
+    <update id="updateById">
+        UPDATE t_data_fetch_config
+        <set>
+            <if test="configName != null">config_name = #{configName},</if>
+            <if test="sourceType != null">source_type = #{sourceType},</if>
+            <if test="sourceUrl != null">source_url = #{sourceUrl},</if>
+            <if test="sourceUsername != null">source_username = #{sourceUsername},</if>
+            <if test="sourcePassword != null">source_password = #{sourcePassword},</if>
+            <if test="fetchRule != null">fetch_rule = #{fetchRule},</if>
+            <if test="fetchCron != null">fetch_cron = #{fetchCron},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM t_data_fetch_config WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteBatchIds">
+        DELETE FROM t_data_fetch_config WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="updateStatus">
+        UPDATE t_data_fetch_config SET status = #{status}, update_time = NOW() WHERE id = #{id}
+    </update>
+</mapper>
